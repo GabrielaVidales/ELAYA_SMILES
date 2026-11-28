@@ -101,8 +101,8 @@
     const sHint = document.createElement('div');
     sHint.className = 'settings-hint';
     // two wordings: before touching any option, and once the options are set; both name the button
-    const HINT_OPTIONAL = 'Settings are optional (the defaults work). Then press <b>Convert structure</b> <span class="sh-arr" aria-hidden="true"></span>';
-    const HINT_SET = '✓ All set. Now press <b>Convert structure</b> <span class="sh-arr" aria-hidden="true"></span>';
+    const HINT_OPTIONAL = 'Optional settings, then press <b>Convert structure</b> <span class="sh-arr" aria-hidden="true"></span>';
+    const HINT_SET = '✓ Now press <b>Convert structure</b> <span class="sh-arr" aria-hidden="true"></span>';
     sHint.innerHTML = HINT_OPTIONAL;
     document.querySelector('.method-controls')?.prepend(sHint);
     let touched = false;

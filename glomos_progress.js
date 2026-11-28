@@ -145,6 +145,30 @@ function _glAsciiLab(pre) {
   return api;
 }
 
+// Bottom-right notification pointing to the desktop (local) version. Once per page load; "✕" hides it for the session.
+function elayaDesktopToast(why) {
+  try { if (sessionStorage.getItem('elaya.desktopToast') === 'off') return; } catch (e) { /* storage blocked */ }
+  if (document.getElementById('desktop-toast') || window.__elayaDesktopToastShown) return;
+  window.__elayaDesktopToastShown = true;
+  const t = document.createElement('div');
+  t.id = 'desktop-toast';
+  t.className = 'desktop-toast';
+  t.setAttribute('role', 'status');
+  t.innerHTML = `<span class="dt-ic" aria-hidden="true">⚡</span>
+    <div class="dt-body"><b>${_glEsc(why)}</b>
+      <span>Try the desktop version of ELAYA: it runs on your own computer, with all your cores and no time limit.</span>
+      <span class="dt-actions"><a href="#run-local" class="dt-go">See how ↗</a><small>Your current run keeps going.</small></span></div>
+    <button type="button" class="dt-x" aria-label="Close">✕</button>`;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => t.classList.add('show'));
+  const close = (forever) => {
+    t.classList.remove('show'); setTimeout(() => t.remove(), 350);
+    if (forever) { try { sessionStorage.setItem('elaya.desktopToast', 'off'); } catch (e) { /* */ } }
+  };
+  t.querySelector('.dt-x').addEventListener('click', () => close(true));
+  t.querySelector('.dt-go').addEventListener('click', () => close(false));
+}
+
 function createGlomosPanel() {
   _glInjectStyles();
   _gl('glomos-live-panel')?.remove();
@@ -227,18 +251,9 @@ function runGlomosWithStream(smiles, glomosParams, onDone, onError, onSelect) {
   let totalGen = glomosParams.generations ?? 3;
   let genTimes = [];
 
-  // "Taking too long?": after a few minutes, or when the run hits the limit or fails, point to the desktop version
-  let desktopTip = false;
-  const suggestDesktop = (why) => {
-    if (desktopTip || !el.notes) return;
-    desktopTip = true;
-    const div = document.createElement('div');
-    div.className = 'glomos-notes gl-desktop-tip';
-    div.innerHTML = `<b>${_glEsc(why)}</b> Try the desktop version of ELAYA: it runs on your own computer, ` +
-      `with all your cores and no time limit. <a href="#run-local" class="rl-link">See how ↗</a>`;
-    el.notes.appendChild(div);
-  };
-  const SLOW_AFTER_S = 240;
+  // "Taking too long?": a toast (bottom right) after a few minutes, or when the run fails or hits the time limit
+  const SLOW_AFTER_S = 10 * 60;   // the toast appears after 10 minutes of waiting
+  const suggestDesktop = (why) => elayaDesktopToast(why);
   const clock = setInterval(() => {
     const s = (Date.now() - t0) / 1000;
     el.elapsed.textContent = _glFmtTime(s);
@@ -438,50 +453,74 @@ function runGlomosWithStream(smiles, glomosParams, onDone, onError, onSelect) {
       .catch(err => { setBadge('error', 'Error'); el.eta.textContent = err.message; if (onError) onError(err.message); });
   }
 
-  function renderResults(res) {
-    const c = res.conformers;
-    const rows = c.map((x, i) => {
-      const rc = x.rotational_constants || {};
-      const g = v => (v == null ? '—' : v.toFixed(3));
-      return `<tr data-i="${i}" class="${i === 0 ? 'selected' : ''}">
-        <td>${i + 1}</td><td>${_glEsc(x.name)}</td><td>${x.rel_kcal.toFixed(3)}</td>
-        <td>${(100 * x.boltzmann_298).toFixed(1)}</td><td>${g(rc.A_GHz)}</td><td>${g(rc.B_GHz)}</td><td>${g(rc.C_GHz)}</td></tr>`;
-    }).join('');
-    el.results.innerHTML = `
-      <div class="glomos-table-wrap"><table class="glomos-table">
-        <thead><tr><th>#</th><th>Name</th><th>ΔE (kcal/mol)</th><th>Pop. 298 K (%)</th><th>A (GHz)</th><th>B (GHz)</th><th>C (GHz)</th></tr></thead>
-        <tbody>${rows}</tbody></table></div>
-      <div class="glomos-notes info">Relative ANI electronic energies (no ZPE/thermal corrections): populations are indicative.
-        Click a row to show it in the viewer.${(() => {
-          const m = res.meta || {}; const sd = c.map(x => x.ensemble_std).filter(v => v != null);
-          if (!m.final_ranking || !sd.length) return '';
-          const mean = sd.reduce((a, b) => a + b, 0) / sd.length;
-          return `<br>Large molecule: geometries from one ANI network, ranking with all 8 (their spread ≈ ${mean.toFixed(1)} kcal/mol;`
-            + ` differences smaller than that are within ANI's uncertainty).`;
-        })()}</div>
-      <div class="glomos-export">
-        <button class="glomos-btn" id="gl-dl-all">Download all (multi-XYZ)</button>
-        <button class="glomos-btn" id="gl-dl-json">Download results (JSON)</button>
-        <span class="gl-export-hint">Other formats (MOL, SDF, PDB, MOL2, CML) and .zip of all conformers: structure card below.</span>
-      </div>`;
-    let sel = 0;
-    const select = (i) => {
-      if (!(i >= 0 && i < c.length)) return;
-      sel = i;
-      el.results.querySelectorAll('tbody tr').forEach(r => r.classList.toggle('selected', Number(r.dataset.i) === i));
-      el.results.querySelector(`tbody tr[data-i="${i}"]`)?.scrollIntoView({ block: 'nearest' });
-      if (window.ELAYA_CONFORMERS && window.ELAYA_CONFORMERS.list === c) window.ELAYA_CONFORMERS.index = i;
-      if (onSelect) onSelect(c[i], i, res);
-    };
-    // shared with the viewer: conformer bar, keyboard arrows and format tabs use the same set
-    window.ELAYA_CONFORMERS = { list: c, smiles, result: res, index: 0, select };
-    el.results.querySelectorAll('tbody tr').forEach(tr => tr.addEventListener('click', () => select(Number(tr.dataset.i))));
-    _gl('gl-dl-all').onclick = () => _glDownload('elaya_conformers.xyz', c.map(x => x.xyz).join(''), 'chemical/x-xyz');
-    _gl('gl-dl-json').onclick = () => _glDownload('elaya_glomos_result.json', JSON.stringify(res, null, 2), 'application/json');
-  }
+  function renderResults(res) { _glRenderResults(el, res, smiles, onSelect); }
 
   return ctrl;
 }
+
+// The conformer table (shared by a live run and by a result opened from a share link)
+function _glRenderResults(el, res, smiles, onSelect) {
+  const c = res.conformers;
+  const rows = c.map((x, i) => {
+    const rc = x.rotational_constants || {};
+    const g = v => (v == null ? '—' : v.toFixed(3));
+    return `<tr data-i="${i}" class="${i === 0 ? 'selected' : ''}">
+      <td>${i + 1}</td><td translate="no">${_glEsc(x.name)}</td><td>${x.rel_kcal.toFixed(3)}</td>
+      <td>${(100 * x.boltzmann_298).toFixed(1)}</td><td>${g(rc.A_GHz)}</td><td>${g(rc.B_GHz)}</td><td>${g(rc.C_GHz)}</td></tr>`;
+  }).join('');
+  const large = (() => {
+    const m = res.meta || {}; const sd = c.map(x => x.ensemble_std).filter(v => v != null);
+    if (!m.final_ranking || !sd.length) return '';
+    const mean = sd.reduce((a, b) => a + b, 0) / sd.length;
+    return ` · large molecule: ANI uncertainty ≈ ${mean.toFixed(1)} kcal/mol`;
+  })();
+  el.results.innerHTML = `
+    <div class="glomos-table-wrap"><table class="glomos-table">
+      <thead><tr><th>#</th><th>Name</th><th>ΔE (kcal/mol)</th><th>Pop. 298 K (%)</th><th>A (GHz)</th><th>B (GHz)</th><th>C (GHz)</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <div class="glomos-notes info gl-foot"><span>Click a row to view it · ΔE without ZPE/thermal corrections${large}</span>
+      <span class="gl-dl"><button type="button" class="gl-link" id="gl-dl-all" title="All conformers in one XYZ file">⤓ XYZ</button>
+      <button type="button" class="gl-link" id="gl-dl-json" title="Everything, with the run parameters">⤓ JSON</button></span></div>`;
+  const select = (i) => {
+    if (!(i >= 0 && i < c.length)) return;
+    el.results.querySelectorAll('tbody tr').forEach(r => r.classList.toggle('selected', Number(r.dataset.i) === i));
+    el.results.querySelector(`tbody tr[data-i="${i}"]`)?.scrollIntoView({ block: 'nearest' });
+    if (window.ELAYA_CONFORMERS && window.ELAYA_CONFORMERS.list === c) window.ELAYA_CONFORMERS.index = i;
+    if (onSelect) onSelect(c[i], i, res);
+  };
+  // shared with the viewer: conformer bar, keyboard arrows and format tabs use the same set
+  window.ELAYA_CONFORMERS = { list: c, smiles, result: res, index: 0, select };
+  el.results.querySelectorAll('tbody tr').forEach(tr => tr.addEventListener('click', () => select(Number(tr.dataset.i))));
+  _gl('gl-dl-all').onclick = () => _glDownload('elaya_conformers.xyz', c.map(x => x.xyz.endsWith('\n') ? x.xyz : x.xyz + '\n').join(''), 'chemical/x-xyz');
+  _gl('gl-dl-json').onclick = () => _glDownload('elaya_glomos_result.json', JSON.stringify(res, null, 2), 'application/json');
+}
+
+/** A finished GLOMOS result without a run (opened from a share link): the same card, already "Done". */
+function showGlomosSaved(smiles, res, onSelect, label) {
+  _glInjectStyles();
+  const panel = createGlomosPanel();
+  const container = document.querySelector('.visualization-controls') || document.querySelector('.conversion-section') || document.body;
+  container.prepend(panel);
+  const el = { results: _gl('gl-results') };
+  const m = res.meta || {};
+  const badge = _gl('gl-badge'); badge.className = 'glomos-badge done'; badge.textContent = label || 'Shared result';
+  _gl('gl-cancel').style.display = 'none';
+  _gl('gl-lab').style.display = 'none';
+  _gl('gl-gen').textContent = `${res.conformers.length} conformer(s)` + (m.n_evaluated ? ` · ${m.n_evaluated} ANI relaxations` : '') + (m.random_seed != null ? ` · seed ${m.random_seed}` : '');
+  _gl('gl-eta').innerHTML = '&nbsp;';
+  _gl('gl-bar').style.width = '100%';
+  _gl('gl-elapsed').textContent = '—';
+  _gl('gl-model').textContent = m.model || '—';
+  _gl('gl-rotors').textContent = m.n_rotors ?? '—';
+  _gl('gl-evals').textContent = m.n_evaluated ?? '—';
+  const best = res.conformers[0];
+  _gl('gl-best').textContent = best && best.energy_kcal != null ? Number(best.energy_kcal).toFixed(2) : '—';
+  _gl('gl-log').style.display = 'none';
+  document.querySelector('#glomos-live-panel .glomos-log-header')?.style.setProperty('display', 'none');
+  _glRenderResults(el, res, smiles, onSelect);
+  return panel;
+}
+window.showGlomosSaved = showGlomosSaved;
 
 // kept for backward compatibility with older markup
 function toggleGlomosLog() { _gl('gl-log-toggle')?.click(); }

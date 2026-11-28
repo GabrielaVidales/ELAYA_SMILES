@@ -174,6 +174,26 @@ def test_pubchem_lookup_is_validated_and_cached(client, monkeypatch):
     assert len(calls) == 1
 
 
+def test_name_lookup_is_validated_and_cached(client, monkeypatch):
+    import io, json as _json, urllib.request
+    import app as appmod
+    appmod._NAME_CACHE.clear()
+    calls = []
+
+    def fake_urlopen(req, timeout=0):
+        calls.append(req.full_url)
+        body = {"PropertyTable": {"Properties": [{"CID": 2519, "Title": "Caffeine",
+                                                  "IsomericSMILES": "CN1C=NC2=C1C(=O)N(C(=O)N2C)C"}]}}
+        return io.BytesIO(_json.dumps(body).encode())
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    assert client.get("/api/name?q=").status_code == 400
+    assert client.get("/api/name?q=%3Cscript%3E").status_code == 400
+    for q in ("caffeine", "Caffeine "):
+        d = client.get("/api/name?q=" + q).get_json()
+        assert d == {"found": True, "cid": 2519, "title": "Caffeine", "smiles": "CN1C=NC2=C1C(=O)N(C(=O)N2C)C"}
+    assert len(calls) == 1 and "/compound/name/caffeine/" in calls[0]
+
+
 def test_example_chips_are_the_named_molecules():
     """Each example chip's SMILES must be the molecule its label names (InChIKey from PubChem)."""
     pytest.importorskip("rdkit")

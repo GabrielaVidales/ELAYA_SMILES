@@ -277,9 +277,12 @@
     if (!target) return;
     if (r.error) target.innerHTML = '<span class="mi-none">PubChem could not be reached right now.</span>';
     else if (!r.found) target.innerHTML = '<span class="mi-none">Not in PubChem: a new or unusual structure.</span>';
-    else target.innerHTML = `<b class="mi-name">${esc(r.title || 'Known compound')}</b>
+    else {
+      try { window.dispatchEvent(new CustomEvent('elaya:known', { detail: { smiles: infoFor, title: r.title } })); } catch (e) { /* */ }
+      target.innerHTML = `<b class="mi-name">${esc(r.title || 'Known compound')}</b>
         ${r.iupac && r.iupac.toLowerCase() !== String(r.title || '').toLowerCase() ? `<small>IUPAC: ${esc(r.iupac)}</small>` : ''}
         <a href="https://pubchem.ncbi.nlm.nih.gov/compound/${encodeURIComponent(r.cid)}" target="_blank" rel="noopener">PubChem CID ${esc(r.cid)} ↗</a>`;
+    }
   }
 
   // ------------------------------------------------------------------ the card (title + tabs)

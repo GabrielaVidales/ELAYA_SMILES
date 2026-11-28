@@ -270,7 +270,6 @@
                     </select>
                     </div>
                 </div>
-                <a href="#run-local" class="rl-promo"><span class="rl-ic" aria-hidden="true">⚡</span><span><b>Problems with the simulation? Taking too long?</b> Try the desktop version: it runs on your own computer, with no time limit.</span><span class="rl-go">See how ↗</span></a>
             </div>
 
             <div class="conversion-row">
@@ -368,6 +367,9 @@
             </div>
 
             <div id="molecule-list" class="molecule-list" style="display: none;"></div>
+
+            <!-- bottom of the explorer: a quiet pointer to the desktop version (a toast also offers it during long GLOMOS runs) -->
+            <a href="#run-local" class="rl-promo rl-bottom"><span class="rl-ic" aria-hidden="true">⚡</span><span><b>Problems with the simulation? Taking too long?</b> Try the desktop version: it runs on your own computer, with no time limit.</span><span class="rl-go">See how ↗</span></a>
         </section>
 
         <!--<section class="analysis-section">
@@ -706,11 +708,63 @@
 
                 <!-- 5 ───────────────────────────────────────────── -->
                 <article id="c-glomos" class="lesson">
-                    <span class="lp-section-tag">Lesson 5 · 4 min · interactive</span>
+                    <span class="lp-section-tag">Lesson 5 · 6 min · interactive</span>
                     <h2>GLOMOS step by step</h2>
-                    <p class="lead">GLOMOS is a <b>genetic algorithm</b>: like evolution, it keeps the fittest shapes (lowest energy),
-                        mixes them, mutates them, and repeats. The parameter names in <span class="kbd">monospace</span> are the boxes in
-                        the GLOMOS panel of the explorer.</p>
+                    <p class="lead"><b>GLOMOS</b> (GLobal Optimization of MOlecular Systems, by F. Ortiz-Chi) answers one question:
+                        <em>which shapes of this molecule have the lowest energy?</em> Those are the conformers you would actually
+                        find in a flask, and the ones worth sending to a more expensive calculation.</p>
+
+                    <div class="gx-why">
+                        <div class="gx-why-item"><span class="gx-why-n">1</span><p><b>The problem.</b> Each twistable bond has
+                            ~3 favourite angles, so the number of shapes grows as 3<sup>n</sup>: 59 000 for 10 bonds. Trying them all
+                            with an accurate energy is too slow.</p></div>
+                        <div class="gx-why-item"><span class="gx-why-n">2</span><p><b>The trick.</b> Search like evolution does:
+                            keep the best shapes, combine them, change them a little, repeat. Good solutions appear after a few hundred
+                            tries instead of thousands.</p></div>
+                        <div class="gx-why-item"><span class="gx-why-n">3</span><p><b>The judge.</b> Every candidate is relaxed and
+                            scored with <b>ANI</b>, a neural network trained on quantum chemistry (Lesson 3): near-quantum accuracy in
+                            a fraction of a second.</p></div>
+                    </div>
+
+                    <h3>Evolution, translated</h3>
+                    <div class="gx-map" role="list">
+                        <div class="gx-pair" role="listitem"><span class="gx-bio">🧬 Individual</span><span class="gx-arrow" aria-hidden="true">→</span><span class="gx-chem">one 3D shape</span></div>
+                        <div class="gx-pair" role="listitem"><span class="gx-bio">🧩 Gene</span><span class="gx-arrow" aria-hidden="true">→</span><span class="gx-chem">one torsion angle</span></div>
+                        <div class="gx-pair" role="listitem"><span class="gx-bio">💪 Fitness</span><span class="gx-arrow" aria-hidden="true">→</span><span class="gx-chem">low ANI energy</span></div>
+                        <div class="gx-pair" role="listitem"><span class="gx-bio">👪 Offspring</span><span class="gx-arrow" aria-hidden="true">→</span><span class="gx-chem">angles mixed from two parents</span></div>
+                        <div class="gx-pair" role="listitem"><span class="gx-bio">🎲 Mutation</span><span class="gx-arrow" aria-hidden="true">→</span><span class="gx-chem">one angle re-rolled</span></div>
+                        <div class="gx-pair" role="listitem"><span class="gx-bio">⏳ Generation</span><span class="gx-arrow" aria-hidden="true">→</span><span class="gx-chem">one round of the loop</span></div>
+                    </div>
+
+                    <h3>Watch it search</h3>
+                    <p>A molecule with two twistable bonds: every point of the map is one shape (angle φ₁ across, φ₂ up), coloured by
+                        energy, dark = low. Each dot is a candidate. Watch the population find the deepest valley <span class="gx-star-txt">★</span>.</p>
+                    <div class="gx-demo" id="gx-demo">
+                        <div class="gx-stage">
+                            <canvas id="gx-canvas" width="560" height="400" aria-label="Animated genetic algorithm on a two-torsion energy map"></canvas>
+                            <div class="gx-hud"><span id="gx-gen">Generation 0</span><span id="gx-best">Best: –</span></div>
+                        </div>
+                        <div class="gx-side">
+                            <div class="gx-phase" id="gx-phase" aria-live="polite"><b>Ready.</b> Press play.</div>
+                            <ul class="gx-legend">
+                                <li><i class="gx-dot gx-new"></i>new candidate (random)</li>
+                                <li><i class="gx-dot gx-kid"></i>offspring (mating)</li>
+                                <li><i class="gx-dot gx-mut"></i>mutant</li>
+                                <li><i class="gx-dot gx-keep"></i>survivor</li>
+                                <li><i class="gx-dot gx-out"></i>discarded (too high / duplicate)</li>
+                            </ul>
+                            <div class="gx-ctrl">
+                                <button type="button" id="gx-play" class="gx-btn gx-primary">▶ Play</button>
+                                <button type="button" id="gx-step" class="gx-btn" title="One phase at a time">Step</button>
+                                <button type="button" id="gx-reset" class="gx-btn" title="New random population">↺</button>
+                            </div>
+                            <p class="gx-note">Mating swaps whole angles: the child takes φ₁ from one parent and φ₂ from the other,
+                                so on the map it lands where their lines cross.</p>
+                        </div>
+                    </div>
+
+                    <h3>The seven steps, one by one</h3>
+                    <p>The parameter names in <span class="kbd">monospace</span> are the boxes in the GLOMOS panel of the explorer.</p>
                     <div class="stepper" id="glomos-stepper">
                         <div class="st-rail" role="tablist" aria-label="GLOMOS steps"></div>
                         <div class="st-card">
@@ -787,6 +841,9 @@ ELAYA_MAX_MINUTES=240 ELAYA_GLOMOS_MAX_ATOMS=300 python app.py</pre>
                             </tbody>
                         </table>
                     </div>
+                    <p class="gx-apps"><b>Open them anywhere.</b> These are standard formats: the same file opens in desktop viewers and
+                        editors such as <b>VESTA</b>, <b>Chemcraft</b>, <b>Avogadro</b>, <b>Jmol</b>, <b>PyMOL</b> or <b>GaussView</b>, and
+                        goes straight into Gaussian, ORCA or a docking program.</p>
                     <div class="learn-callout"><b>Practical tips.</b> Start with the <em>Fast</em> preset; if the best two or three
                         conformers keep changing between runs, use <em>Standard</em>. Use the full ANI ensemble for anything you will
                         publish; the one-network screening is for quick exploration. Fix the <span class="kbd">Random seed</span> to
@@ -956,21 +1013,27 @@ ELAYA_MAX_MINUTES=240 ELAYA_GLOMOS_MAX_ATOMS=300 python app.py</pre>
   title   = {{ELAYA SMILES}: SMILES to optimized 3D structures
              and ANI-based conformer search},
   year    = {2026},
-  version = {<span id="cite-version">2.4.17</span>},
+  version = {<span id="cite-version">2.4.19</span>},
   url     = {https://github.com/GabrielaVidales/Elaya_SMILES}
 }</pre>
                     <div class="rb-actions"><button type="button" class="contact-link-btn" id="cite-copy">Copy BibTeX</button><span class="rb-status" id="cite-status" role="status"></span></div>
                     <div class="cite-tech">
-                        <p class="ct-intro">ELAYA started from <a href="https://github.com/fortizchi/glomos" target="_blank" rel="noopener"><b>GLOMOS</b></a> (GLobal Optimization of MOlecular Systems, by F. Ortiz-Chi), and its structures and energies come from RDKit and the ANI potentials. If ELAYA helped your work, please cite these too:</p>
-                        <ul class="ct-cite">
-                            <li><b>GLOMOS</b> · F. Ortiz-Chi, <a href="https://github.com/fortizchi/glomos" target="_blank" rel="noopener">github.com/fortizchi/glomos</a></li>
-                            <li><b>RDKit</b> · <a href="https://www.rdkit.org/" target="_blank" rel="noopener">rdkit.org</a>; ETKDGv3: Wang <i>et al.</i>, <i>J. Chem. Inf. Model.</i> 2020, <a href="https://doi.org/10.1021/acs.jcim.0c00025" target="_blank" rel="noopener">10.1021/acs.jcim.0c00025</a></li>
-                            <li><b>ANI</b> (the model you used) · ANI-1ccx: Smith <i>et al.</i>, <i>Nat. Commun.</i> 2019, <a href="https://doi.org/10.1038/s41467-019-10827-4" target="_blank" rel="noopener">10.1038/s41467-019-10827-4</a>; ANI-2x: Devereux <i>et al.</i>, <i>J. Chem. Theory Comput.</i> 2020, <a href="https://doi.org/10.1021/acs.jctc.0c00121" target="_blank" rel="noopener">10.1021/acs.jctc.0c00121</a></li>
-                            <li><b>TorchANI</b> · Gao <i>et al.</i>, <i>J. Chem. Inf. Model.</i> 2020, <a href="https://doi.org/10.1021/acs.jcim.0c00451" target="_blank" rel="noopener">10.1021/acs.jcim.0c00451</a></li>
-                        </ul>
+                        <p class="ct-remember"><b>Just remember:</b> ELAYA is built on these tools, so please cite them too.</p>
+                        <div class="ct-chips">
+                            <a href="https://github.com/fortizchi/glomos" target="_blank" rel="noopener" title="GLobal Optimization of MOlecular Systems, F. Ortiz-Chi"><b>GLOMOS</b><small>F. Ortiz-Chi</small></a>
+                            <a href="https://doi.org/10.1021/acs.jcim.0c00025" target="_blank" rel="noopener" title="Wang et al., J. Chem. Inf. Model. 2020"><b>RDKit</b><small>ETKDGv3</small></a>
+                            <a href="https://doi.org/10.1038/s41467-019-10827-4" target="_blank" rel="noopener" title="ANI-1ccx: Smith et al., Nat. Commun. 2019 · ANI-2x: Devereux et al., J. Chem. Theory Comput. 2020"><b>ANI</b><small>ANI-1ccx · ANI-2x</small></a>
+                            <a href="https://doi.org/10.1021/acs.jcim.0c00451" target="_blank" rel="noopener" title="Gao et al., J. Chem. Inf. Model. 2020"><b>TorchANI</b><small>Gao et al.</small></a>
+                        </div>
                         <details class="ct-more">
-                            <summary>View all technologies</summary>
-                            <p><a href="https://openbabel.org/" target="_blank" rel="noopener">Open Babel</a> (3D building, MOL2/CML)
+                            <summary>Full references and other technologies</summary>
+                            <ul class="ct-cite">
+                                <li><b>GLOMOS</b> · F. Ortiz-Chi, <a href="https://github.com/fortizchi/glomos" target="_blank" rel="noopener">github.com/fortizchi/glomos</a></li>
+                                <li><b>RDKit</b> · <a href="https://www.rdkit.org/" target="_blank" rel="noopener">rdkit.org</a>; ETKDGv3: Wang <i>et al.</i>, <i>J. Chem. Inf. Model.</i> 2020, <a href="https://doi.org/10.1021/acs.jcim.0c00025" target="_blank" rel="noopener">10.1021/acs.jcim.0c00025</a></li>
+                                <li><b>ANI-1ccx</b> · Smith <i>et al.</i>, <i>Nat. Commun.</i> 2019, <a href="https://doi.org/10.1038/s41467-019-10827-4" target="_blank" rel="noopener">10.1038/s41467-019-10827-4</a>; <b>ANI-2x</b> · Devereux <i>et al.</i>, <i>J. Chem. Theory Comput.</i> 2020, <a href="https://doi.org/10.1021/acs.jctc.0c00121" target="_blank" rel="noopener">10.1021/acs.jctc.0c00121</a></li>
+                                <li><b>TorchANI</b> · Gao <i>et al.</i>, <i>J. Chem. Inf. Model.</i> 2020, <a href="https://doi.org/10.1021/acs.jcim.0c00451" target="_blank" rel="noopener">10.1021/acs.jcim.0c00451</a></li>
+                            </ul>
+                            <p class="ct-also">Also used: <a href="https://openbabel.org/" target="_blank" rel="noopener">Open Babel</a> (3D building, MOL2/CML)
                             · <a href="https://networkx.org/" target="_blank" rel="noopener">NetworkX</a> (graph layout)
                             · <a href="https://ase-lib.org/" target="_blank" rel="noopener">ASE</a> (atoms, optimizer)
                             · <a href="https://pubchem.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubChem</a> (compound names)
@@ -1028,6 +1091,7 @@ ELAYA_MAX_MINUTES=240 ELAYA_GLOMOS_MAX_ATOMS=300 python app.py</pre>
     <script src="/glomos_progress.js"></script>
     <script src="/app.js" defer></script>
     <script src="/structure_panel.js" defer></script>
+    <script src="/ux_more.js" defer></script>
     <script src="/ux_extras.js" defer></script>
     <script src="/learn.js" defer></script>
     <script src="/guide.js" defer></script>

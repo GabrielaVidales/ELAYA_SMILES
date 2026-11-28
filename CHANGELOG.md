@@ -1,5 +1,41 @@
 # Changelog
 
+## 2.4.19
+
+* **Share link**: "Share" next to Copy in the structure card copies a link with the results on screen (the structure,
+  or the whole GLOMOS conformer set with energies, populations and rotational constants, and the selected
+  conformer). The data travel inside the link (`#r=…`, deflate + base64url): opening it shows the same results,
+  without running anything and without storing anything on the server. Very large sets keep the lowest conformers
+  so the link stays under ~30 000 characters.
+* **Done alert on another tab**: when a conversion or a GLOMOS run ends while you are on another tab, a short star
+  chime plays, the tab title shows ★, and (if allowed: asked once when a GLOMOS run starts) a system notification
+  appears. Nothing happens while the page is in view.
+* **Compare conformers**: one round toggle in the conformer bar overlays the lowest-energy conformer (aligned on the
+  heavy atoms, lavender) and shows RMSD and ΔE.
+* **Name lookup**: typing a name that is not a SMILES ("caffeine") offers "Is it a name? Find the SMILES" (PubChem,
+  `GET /api/name?q=`, cached).
+* **History**: kept across visits (8 entries) and labelled with the molecule name when known (examples, PubChem).
+* **Browser translation**: SMILES, file contents, format names (CML stays CML), code, conformer names and the brand
+  are marked `translate="no"`; the files keep their lines when the page is translated.
+* GLOMOS results: the notes under the table are one line ("Click a row to view it · ΔE without ZPE/thermal
+  corrections") with ⤓ XYZ and ⤓ JSON.
+* Server: `ux_more.js` added to the static whitelist; a test checks every script/stylesheet in index.html is served.
+
+## 2.4.18
+
+* Explorer: shorter step-2 hint, "Optional settings, then press **Convert structure** →".
+* Explorer: the "Problems with the simulation? Taking too long? Try the desktop version" line moved out of the GLOMOS
+  panel to the bottom of the explorer. During a GLOMOS run, a dismissible notification (bottom right) offers it after
+  10 minutes of waiting, or when the run fails or reaches the server time limit.
+* Viewer: the conformer bar (◀ Conformer 1/4 ▶) sits under the tool row, so it no longer covers Measure.
+* About: hero and "How ELAYA works" are tighter; "Open the explorer" and the course links show without scrolling.
+* Lesson 5 (GLOMOS): what GLOMOS is and why (the problem, the trick, the judge), "Evolution, translated" cards, and an
+  animated genetic algorithm on a two-torsion energy map (random start, relax, select, mating, mutation; play / step /
+  reset; starts when on screen, pauses when scrolled away, respects reduced motion).
+* Lesson 6: the files also open in VESTA, Chemcraft, Avogadro, Jmol, PyMOL or GaussView.
+* Cite: "Just remember" line with four chips (GLOMOS, RDKit, ANI, TorchANI); full references and the other
+  technologies are folded under one link.
+
 ## 2.4.17
 
 * Explorer, step 2: the hint now names the button. "Settings are optional (the defaults work). Then press

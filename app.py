@@ -25,7 +25,7 @@ import time
 
 from flask import Flask, Response, jsonify, request, send_from_directory
 
-VERSION = "2.4.17"
+VERSION = "2.4.19"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -49,7 +49,7 @@ def api_options(subpath):
 
 app.url_map.strict_slashes = False
 
-STATIC_FILES = {"index.html", "app.js", "glomos_progress.js", "structure_panel.js", "ux_extras.js", "learn.js", "guide.js", "measure.js", "view2d.js", "styles.css"}
+STATIC_FILES = {"index.html", "app.js", "glomos_progress.js", "structure_panel.js", "ux_extras.js", "learn.js", "guide.js", "measure.js", "view2d.js", "ux_more.js", "styles.css"}
 STATIC_DIRS = {"pictures"}
 
 _tool = None
@@ -128,7 +128,7 @@ def api_base():
     return jsonify({"status": "API ready", "version": VERSION, "endpoints": {
         "health": "GET /api/health[?deep=1]", "analyze": "POST /api/analyze",
         "convert": "POST /api/convert", "export": "POST /api/export",
-        "draw2d": "POST /api/draw2d", "pubchem": "GET /api/pubchem/<inchikey>",
+        "draw2d": "POST /api/draw2d", "pubchem": "GET /api/pubchem/<inchikey>", "name": "GET /api/name?q=<name>",
         "glomos_start": "POST /api/glomos/start",
         "glomos_poll": "GET /api/glomos/poll/<job_id>?cursor=n",
         "glomos_cancel": "POST /api/glomos/cancel/<job_id>",
@@ -295,6 +295,49 @@ def pubchem(inchikey):
         return err("Not an InChIKey.")
     try:
         return jsonify(pubchem_lookup(inchikey))
+    except Exception as exc:                                    # noqa: BLE001
+        return err("PubChem could not be reached (%s)." % type(exc).__name__, 502)
+
+
+_NAME_CACHE = {}
+
+
+def pubchem_name_lookup(name, timeout=6.0):
+    """SMILES of a compound in PubChem by its name ("caffeine") -> {found, cid, title, smiles}. Cached in memory."""
+    import urllib.request
+    import urllib.error
+    import urllib.parse
+    key = name.strip().lower()
+    if key in _NAME_CACHE:
+        return _NAME_CACHE[key]
+    url = ("https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/%s/property/Title,IsomericSMILES,SMILES/JSON"
+           % urllib.parse.quote(name.strip(), safe=""))
+    req = urllib.request.Request(url, headers={"User-Agent": "ELAYA-SMILES/%s" % VERSION})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            props = json.loads(r.read().decode("utf-8"))["PropertyTable"]["Properties"]
+        best = min(props, key=lambda p: p.get("CID", 1 << 40))
+        smi = best.get("IsomericSMILES") or best.get("SMILES") or best.get("CanonicalSMILES")
+        out = {"found": bool(smi), "cid": best.get("CID"), "title": best.get("Title"), "smiles": smi}
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (400, 404):
+            raise
+        out = {"found": False}
+    if len(_NAME_CACHE) > 500:
+        _NAME_CACHE.clear()
+    _NAME_CACHE[key] = out
+    return out
+
+
+@app.route("/api/name")
+def name_to_smiles():
+    """Know the name, not the SMILES? GET /api/name?q=caffeine -> PubChem SMILES (offered under the SMILES box)."""
+    import re
+    q = (request.args.get("q") or "").strip()
+    if not (2 <= len(q) <= 80) or not re.fullmatch(r"[\w\s\-,'()\[\]+.α-ωΑ-Ω]+", q):
+        return err("Not a compound name.")
+    try:
+        return jsonify(pubchem_name_lookup(q))
     except Exception as exc:                                    # noqa: BLE001
         return err("PubChem could not be reached (%s)." % type(exc).__name__, 502)
 

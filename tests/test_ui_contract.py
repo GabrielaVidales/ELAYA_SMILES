@@ -219,3 +219,12 @@ def test_guide_targets_exist():
         assert re.search(attr + r'[^"]*\b' + re.escape(name) + r'\b', HTML), sel
     for i in re.findall(r"\$\('([a-z0-9-]+)'\)", js):
         assert f'id="{i}"' in HTML or i in {"smiles-status"}, i
+
+
+def test_every_local_script_and_stylesheet_is_served():
+    """A <script>/<link> added to index.html must also be in app.STATIC_FILES, or the server answers 404."""
+    import app as appmod
+    refs = re.findall(r'<(?:script[^>]*src|link[^>]*href)="/?([\w.-]+\.(?:js|css))"', HTML)
+    assert refs, "no local scripts found"
+    missing = [r for r in refs if r not in appmod.STATIC_FILES]
+    assert not missing, missing
