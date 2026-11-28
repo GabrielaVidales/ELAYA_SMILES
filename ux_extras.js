@@ -79,7 +79,9 @@
           lastInfo = null;
           input.classList.add('smiles-invalid');
           status.className = 'bad';
-          status.textContent = `✗ ${d.error || 'Invalid SMILES'}`;
+          // the parser's long message ("RDKit could not parse the SMILES (check …): text") becomes one short phrase
+          const msg = String(d.error || 'Invalid SMILES');
+          status.textContent = /could not parse/i.test(msg) ? '✗ Not a valid SMILES' : `✗ ${msg.replace(/:\s*\S+$/, '')}`;
         }
       } catch (e) {
         if (my === seq) { status.className = ''; status.textContent = ''; }
@@ -140,9 +142,10 @@
     }
     const lite = atoms >= lim().lite;
     const n = relaxations(lite);
-    let text = `≤ <b>${n}</b> ANI relaxations`;
+    // plain words: n = candidate 3D shapes that will be optimised with ANI (not atoms)
+    let text = `This run will optimise up to <b>${n}</b> candidate shapes with ANI`;
     if (lite) {
-      box.innerHTML = text + ` · large molecule (${atoms} atoms): fast engine, ≈ 10–15 min on the free server · <a href="#run-local" class="rl-link">faster on your computer ↗</a>`;
+      box.innerHTML = text + `. Large molecule (${atoms} atoms): fast engine, about 10–15 min on the free server · <a href="#run-local" class="rl-link">faster on your computer ↗</a>`;
       return;
     }
     const rate = store.get('elaya.glomosRate', null);
@@ -153,7 +156,7 @@
       }
       const lim = Number($('glomos-minutes')?.value) || 20;
       const min = sec / 60;
-      text += ` · ≈ <b>${min < 1 ? '<1' : Math.round(min)} min</b>` + (min > lim ? ` (stops at ${lim} min with the best so far)` : '');
+      text += `, about <b>${min < 1 ? 'less than 1 min' : Math.round(min) + ' min'}</b> on this server` + (min > lim ? ` (it stops at ${lim} min and keeps the best so far)` : '');
     }
     box.innerHTML = text;
   }
@@ -223,7 +226,7 @@
     $('ffe-download-sample')?.addEventListener('click', () => {
       const txt = '# ELAYA example: SMILES, then a name (optional)\n' +
         'CCO                       ethanol\nCC(=O)Oc1ccccc1C(=O)O     aspirin\nC1=CC(=C(C=C1CCN)O)O      dopamine\n' +
-        'NCCc1c[nH]c2ccc(O)cc12   serotonin\nCOc1ccc2c(c1)c(c[nH]2)CCNC(=O)C   melatonin\n';
+        'CNCCC(c1ccccc1)Oc1ccc(cc1)C(F)(F)F   fluoxetine\n';
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
       a.download = 'elaya_example.smi';

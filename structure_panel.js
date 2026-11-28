@@ -202,8 +202,8 @@
     let seen = false;
     try { seen = localStorage.getItem('elaya.moreInfo.seen') === '1'; } catch (e) { /* storage blocked */ }
     const label = (show) => show
-      ? '<span class="smb-text">Hide molecule details</span> <span class="smb-caret" aria-hidden="true">▾</span>'
-      : '<span class="smb-ico" aria-hidden="true">i</span><span class="smb-text">Want to know more about this molecule? <u>Click here</u></span> <span class="smb-caret" aria-hidden="true">▾</span>';
+      ? '<span class="smb-text">Hide molecule information</span> <span class="smb-caret" aria-hidden="true">▾</span>'
+      : '<span class="smb-ico" aria-hidden="true">i</span><span class="smb-text">More information about this molecule</span> <span class="smb-caret" aria-hidden="true">▾</span>';
     el.innerHTML = `<span class="sp-info-line">✓ ${esc(d.formula)} · ${Number(d.mol_weight).toFixed(2)} g/mol · ${d.atoms_with_h} atoms · ${rb} rotatable bond${rb === 1 ? '' : 's'}</span>
       <button type="button" class="sp-more-btn${seen ? '' : ' attn'}" id="sp-more-btn" aria-expanded="${open}" aria-controls="sp-more"
         title="Known name (PubChem), functional groups, rings, stereocentres and properties">${label(open)}</button>

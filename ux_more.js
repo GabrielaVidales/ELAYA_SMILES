@@ -253,17 +253,32 @@
     });
   }
 
+  // like a chat app that finished answering: a blue dot on the tab icon (orange for a problem) + a plain title
   const BASE_TITLE = document.title;
-  let titleTimer = null;
+  const iconLink = () => document.querySelector('link[rel~="icon"]');
+  const BASE_ICON = iconLink()?.getAttribute('href') || 'pictures/Logo_Elaya.jpg';
+  const logo = new Image();
+  logo.src = BASE_ICON;
+  function badgeIcon(color) {
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 64;
+      const g = c.getContext('2d');
+      g.save(); g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.clip();
+      if (logo.complete && logo.naturalWidth) g.drawImage(logo, 0, 0, 64, 64); else { g.fillStyle = '#1a1d33'; g.fillRect(0, 0, 64, 64); }
+      g.restore();
+      g.beginPath(); g.arc(48, 48, 15, 0, Math.PI * 2); g.fillStyle = '#0d1020'; g.fill();
+      g.beginPath(); g.arc(48, 48, 11, 0, Math.PI * 2); g.fillStyle = color; g.fill();
+      const l = iconLink(); if (l) l.href = c.toDataURL('image/png');
+    } catch (e) { /* the icon stays as it is */ }
+  }
   function markTitle(ok) {
-    clearInterval(titleTimer);
-    const on = ok ? '★ Results ready · ELAYA SMILES' : '⚠ Needs attention · ELAYA SMILES';
-    let k = 0;
-    document.title = on;
-    titleTimer = setInterval(() => { document.title = (k++ % 2) ? on : BASE_TITLE; }, 1500);
+    document.title = (ok ? 'Done · ' : 'Needs attention · ') + BASE_TITLE;
+    badgeIcon(ok ? '#2f8cff' : '#ff9f43');
   }
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) { clearInterval(titleTimer); document.title = BASE_TITLE; }
+    if (document.hidden) return;
+    document.title = BASE_TITLE;
+    const l = iconLink(); if (l) l.href = BASE_ICON;
   });
 
   function notifyAway(ok, html) {
@@ -278,12 +293,23 @@
       }
     } catch (e) { /* notifications unavailable */ }
   }
+  // "First sentence. Second one" -> a line each (only in text, never inside tags; "e.g." and "0.73" untouched)
+  function sentenceBreaks(html) {
+    return html.split(/(<[^>]+>)/).map(part => part.startsWith('<') ? part
+      : part.replace(/(?<!\b(?:e\.g|i\.e|al|vs|approx|ca))([.!?])\s+(?=[A-Z0-9(“"])/g, '$1<br>')).join('');
+  }
   // every result and every error already goes through showSuccess / showError (app.js)
   function wrapAlerts() {
     ['showSuccess', 'showError'].forEach((name) => {
       const orig = window[name];
       if (typeof orig !== 'function' || orig.__elayaWrapped) return;
-      const w = function (msg) { const r = orig.apply(this, arguments); try { notifyAway(name === 'showSuccess', msg); } catch (e) { /* */ } return r; };
+      const w = function (msg) {
+        const args = Array.from(arguments);
+        if (typeof msg === 'string') args[0] = sentenceBreaks(msg);
+        const r = orig.apply(this, args);
+        try { notifyAway(name === 'showSuccess', msg); } catch (e) { /* */ }
+        return r;
+      };
       w.__elayaWrapped = true;
       window[name] = w;
     });
@@ -348,7 +374,7 @@
     if (st.className !== 'bad' || !looksLikeName(q)) return;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'name-try';
-    b.innerHTML = `Is it a name? Find the SMILES of “${esc(q)}” →`;
+    b.innerHTML = `<span class="nt-text">Is “${esc(q)}” a name? Find its SMILES</span> <span aria-hidden="true">→</span>`;
     st.appendChild(b);
     b.addEventListener('click', async () => {
       b.disabled = true; b.textContent = 'Looking it up in PubChem…';

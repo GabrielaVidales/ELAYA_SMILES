@@ -51,6 +51,19 @@
     document.fonts?.ready?.then(place);
     set('explore');
     setTimeout(place, 300);
+    // a refresh keeps you where you were (About, Contact) and at the same height of the page
+    try { history.scrollRestoration = 'manual'; } catch (e) { /* */ }
+    const save = () => { try { sessionStorage.setItem('elaya.where', JSON.stringify({ page: page(), y: Math.round(window.scrollY) })); } catch (e) { /* */ } };
+    window.addEventListener('pagehide', save);
+    window.addEventListener('beforeunload', save);
+    let where = null;
+    try { where = JSON.parse(sessionStorage.getItem('elaya.where') || 'null'); } catch (e) { /* */ }
+    if (where && !/^#r=/.test(location.hash)) {
+      setTimeout(() => {
+        if (where.page && where.page !== 'explore') document.querySelector(`.navbar a[href="#${where.page}"]`)?.click();
+        setTimeout(() => window.scrollTo({ top: where.y || 0, behavior: 'auto' }), where.page !== 'explore' ? 450 : 50);
+      }, 0);
+    }
   }
 
   // ------------------------------------------------------------------ explorer: hints + spotlight
@@ -322,7 +335,7 @@
     const input = $('smiles');
     if (!input) return;
     const BASE = 'Type a SMILES · e.g. ';
-    const picks = ['Aspirin', 'Dopamine', 'Glucose', 'Serotonin']
+    const picks = ['Aspirin', 'Dopamine', 'Glucose', 'Fluoxetine']
       .map(n => [...document.querySelectorAll('#smiles-examples .example-chip')].find(c => c.textContent.trim() === n))
       .filter(Boolean);
     if (reduceMotion || !picks.length) { input.placeholder = 'Type a SMILES or click an example'; return; }

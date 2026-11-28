@@ -280,12 +280,11 @@
 
   // ------------------------------------------------------------------ lesson 0 flowchart
   const FLOW = {
-    1: '<b>Input.</b> Type a SMILES string, pick an example, or upload a file with one molecule per line (names are kept).',
-    2: '<b>Check.</b> RDKit reads the string: valences, charges, rings, stereocentres and E/Z bonds. Invalid input is flagged before anything runs.',
-    3: '<b>Build 3D.</b> Atoms get x, y, z coordinates with RDKit (distance geometry), OpenBabel (templates) or NetworkX (graph layout). The result is checked back against your SMILES.',
-    4: '<b>Relax (optional).</b> A force field (UFF or MMFF94) nudges the structure into the nearest energy valley in a fraction of a second.',
-    5: '<b>GLOMOS (optional).</b> A genetic algorithm twists the rotatable bonds, relaxes every candidate with the ANI neural network and keeps the best — generation after generation.',
-    6: '<b>Results.</b> Explore the structure in 3D, compare conformers (ΔE, populations, rotational constants) and download XYZ, MOL, SDF, PDB, MOL2 or CML.',
+    1: '<b>Input.</b> Type a SMILES string, pick an example, or upload a file with one molecule per line (names are kept). RDKit checks it as you type: valences, rings, stereocentres.',
+    2: '<b>Build 3D.</b> Atoms get x, y, z coordinates with RDKit (distance geometry), OpenBabel (templates) or NetworkX (graph layout). The result is checked back against your SMILES.',
+    3: '<b>Relax (optional).</b> A force field (UFF or MMFF94) nudges the structure into the nearest energy valley in a fraction of a second.',
+    4: '<b>GLOMOS (optional).</b> A genetic algorithm twists the rotatable bonds, relaxes every candidate with the ANI neural network and keeps the best — generation after generation.',
+    5: '<b>Results.</b> Explore the structure in 3D, compare conformers (ΔE, populations, rotational constants) and download XYZ, MOL, SDF, PDB, MOL2 or CML.',
   };
   function initFlow() {
     const flow = $('elaya-flow');
@@ -304,7 +303,7 @@
       b.addEventListener('click', () => course.go(b.dataset.go));
     });
     // gently walk through the steps until the user interacts
-    let k = 1, auto = setInterval(() => { show(k); k = k % 6 + 1; }, 3200);
+    let k = 1, auto = setInterval(() => { show(k); k = k % nodes.length + 1; }, 3200);
     const stop = () => { clearInterval(auto); auto = null; };
     flow.addEventListener('mouseenter', stop, { once: true });
     flow.addEventListener('focusin', stop, { once: true });

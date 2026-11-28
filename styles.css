@@ -5307,3 +5307,36 @@ body.g-ready .settings-hint { opacity: 1; transform: none; }
 #smiles-status .name-try { padding: .1rem .6rem !important; min-height: 0 !important; font-size: .76rem !important; line-height: 1.5 !important;
   border-radius: 999px !important; background: rgba(143,227,203,.14) !important; color: var(--mint, #8fe3cb) !important; margin: 0 0 0 .5rem !important; }
 .gl-foot .gl-dl { margin-left: auto; }
+
+/* ── v2.4.20 ─────────────────────────────────────────────────────────────── */
+/* toasts: sentences start a new line; a bold action is never split */
+#toast-stack .alert { text-wrap: pretty; }
+#toast-stack .alert b { white-space: nowrap; }
+
+/* "More information about this molecule": just text, the shine runs over the letters (no card, border or fill) */
+.sp-more-btn, .sp-more-btn.attn { border: 0 !important; background: transparent !important; box-shadow: none !important; padding: .15rem 0 !important;
+  overflow: visible !important; animation: none !important; }
+.sp-more-btn.attn::after { display: none !important; }
+.sp-more-btn:hover .smb-text { color: #ffd56b; -webkit-text-fill-color: #ffd56b; }
+.sp-more-btn .smb-text { text-decoration: underline; text-decoration-color: rgba(143,227,203,.35); text-underline-offset: 3px; }
+.sp-more-btn.attn .smb-text { background: linear-gradient(100deg, var(--mint, #8fe3cb) 0%, var(--mint, #8fe3cb) 38%, #ffffff 50%, var(--mint, #8fe3cb) 62%, var(--mint, #8fe3cb) 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: smb-text-shine 2.4s ease-in-out infinite; text-shadow: none; }
+.sp-more-btn.attn .smb-ico { animation: smb-ico-pulse 2s ease-out infinite; }
+@keyframes smb-text-shine { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0% 0; } }
+@keyframes smb-ico-pulse { 0% { box-shadow: 0 0 0 0 rgba(143,227,203,.6); } 70%, 100% { box-shadow: 0 0 0 7px rgba(143,227,203,0); } }
+
+/* "Is it a name?": shining text so it is noticed, right after the short error */
+#smiles-status .name-try { background: rgba(143,227,203,.1) !important; box-shadow: 0 0 0 1px rgba(143,227,203,.35) !important; animation: nt-glow 2s ease-out infinite; }
+#smiles-status .name-try .nt-text { background: linear-gradient(100deg, #8fe3cb 0%, #8fe3cb 38%, #fff 50%, #8fe3cb 62%, #8fe3cb 100%); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: smb-text-shine 2.4s ease-in-out infinite; }
+#smiles-status .name-try:disabled { animation: none; }
+#smiles-status .name-try:disabled .nt-text { -webkit-text-fill-color: currentColor; background: none; animation: none; }
+@keyframes nt-glow { 0% { box-shadow: 0 0 0 1px rgba(143,227,203,.35), 0 0 0 0 rgba(143,227,203,.5); } 70%, 100% { box-shadow: 0 0 0 1px rgba(143,227,203,.35), 0 0 0 8px rgba(143,227,203,0); } }
+@media (prefers-reduced-motion: reduce) {
+  .sp-more-btn.attn .smb-text, .sp-more-btn.attn .smb-ico, #smiles-status .name-try, #smiles-status .name-try .nt-text { animation: none !important; }
+}
+
+/* navbar: the items are pills centred in the bar, with air above and below */
+.navbar a { height: 30px !important; padding: 0 12px !important; align-self: center; border-radius: 10px !important; }
+.nav-indicator { bottom: 1px !important; }

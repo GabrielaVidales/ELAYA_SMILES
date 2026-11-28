@@ -479,8 +479,7 @@ function _glRenderResults(el, res, smiles, onSelect) {
       <thead><tr><th>#</th><th>Name</th><th>ΔE (kcal/mol)</th><th>Pop. 298 K (%)</th><th>A (GHz)</th><th>B (GHz)</th><th>C (GHz)</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
     <div class="glomos-notes info gl-foot"><span>Click a row to view it · ΔE without ZPE/thermal corrections${large}</span>
-      <span class="gl-dl"><button type="button" class="gl-link" id="gl-dl-all" title="All conformers in one XYZ file">⤓ XYZ</button>
-      <button type="button" class="gl-link" id="gl-dl-json" title="Everything, with the run parameters">⤓ JSON</button></span></div>`;
+      <span class="gl-dl"><button type="button" class="gl-link" id="gl-dl-json" title="All conformers, energies and the run parameters in one file">⤓ JSON</button></span></div>`;
   const select = (i) => {
     if (!(i >= 0 && i < c.length)) return;
     el.results.querySelectorAll('tbody tr').forEach(r => r.classList.toggle('selected', Number(r.dataset.i) === i));
@@ -491,7 +490,6 @@ function _glRenderResults(el, res, smiles, onSelect) {
   // shared with the viewer: conformer bar, keyboard arrows and format tabs use the same set
   window.ELAYA_CONFORMERS = { list: c, smiles, result: res, index: 0, select };
   el.results.querySelectorAll('tbody tr').forEach(tr => tr.addEventListener('click', () => select(Number(tr.dataset.i))));
-  _gl('gl-dl-all').onclick = () => _glDownload('elaya_conformers.xyz', c.map(x => x.xyz.endsWith('\n') ? x.xyz : x.xyz + '\n').join(''), 'chemical/x-xyz');
   _gl('gl-dl-json').onclick = () => _glDownload('elaya_glomos_result.json', JSON.stringify(res, null, 2), 'application/json');
 }
 

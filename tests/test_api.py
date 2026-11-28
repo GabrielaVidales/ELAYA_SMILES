@@ -200,10 +200,10 @@ def test_example_chips_are_the_named_molecules():
     import re
     from rdkit import Chem
     known = {"Aspirin": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N", "Dopamine": "VYFYYTLLBUKUHU-UHFFFAOYSA-N",
-             "Glucose": "WQZGKKKJIJFFOK-VFUOTHLCSA-N", "Melatonin": "DRLFMBDRBRZALE-UHFFFAOYSA-N",
-             "Oxytocin": "XNOPRXBHLZRZKH-DSZYJQQASA-N", "Serotonin": "QZAYGJVTTNCVMB-UHFFFAOYSA-N"}
+             "Glucose": "WQZGKKKJIJFFOK-VFUOTHLCSA-N", "Fluoxetine": "RTHCYVBBDHJXIQ-UHFFFAOYSA-N",
+             "Oxytocin": "XNOPRXBHLZRZKH-DSZYJQQASA-N", "Penicillin G": "JGSARLDLIJGVTE-MBNYWOFBSA-N"}
     html = open(os.path.join(os.path.dirname(__file__), "..", "index.html"), encoding="utf-8").read()
-    chips = re.findall(r'class="example-chip"[^>]*data-smiles="([^"]+)">(\w+)<', html)
+    chips = re.findall(r'class="example-chip"[^>]*data-smiles="([^"]+)">([\w ]+)<', html)
     assert {n for _, n in chips} == set(known)
     for smi, name in chips:
         assert Chem.MolToInchiKey(Chem.MolFromSmiles(smi)) == known[name], name

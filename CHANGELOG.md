@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.4.20
+
+* Done on another tab: a blue dot on the tab icon (orange for a problem) and "Done · …" in the title, like a chat app
+  that finished answering; both go away when you come back. The chime and the optional notification stay.
+* Toasts: each sentence starts on its own line and a bold action ("Convert structure") is never split.
+* SMILES box: the parser's long message is now "✗ Not a valid SMILES"; for a name, a shining "Is “caffeine” a name?
+  Find its SMILES →" right after it.
+* Results: "More information about this molecule ▾", plain text (no card, border or fill); the shine runs over the
+  letters until it has been opened once.
+* GLOMOS: the estimate reads "This run will optimise up to N candidate shapes with ANI, about M min on this server";
+  the results footnote keeps only ⤓ JSON (the structure card already downloads XYZ); the line at the bottom of the
+  explorer is gone (the notification after 10 minutes stays); "Practical tips" moved to Lesson 5.
+* About: "How ELAYA works" has 5 steps (Check is part of Input: "checked as you type").
+* Navbar: items are pills centred in the bar, with air above and below.
+* A refresh keeps the page you were on (About, Contact) and the scroll position.
+* Examples: Melatonin and Serotonin replaced by Fluoxetine (Prozac: CF₃, 6 rotatable bonds) and Penicillin G
+  (β-lactam fused to a sulfur ring); both in the ANI-2x domain. The example file and the test were updated.
+
 ## 2.4.19
 
 * **Share link**: "Share" next to Copy in the structure card copies a link with the results on screen (the structure,
