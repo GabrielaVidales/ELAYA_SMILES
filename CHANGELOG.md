@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.4.17
+
+* Explorer, step 2: the hint now names the button. "Settings are optional (the defaults work). Then press
+  **Convert structure** →", and once an option is changed, "✓ All set. Now press **Convert structure** →". It stays
+  until Convert is pressed (↓ instead of → on phones).
+* Results: "More information" is now "Want to know more about this molecule? Click here", with an (i) icon. It glows
+  (pulse + shine) until it has been opened once in that browser; open, it reads "Hide molecule details".
+* GLOMOS panel: the line under the parameters reads "Problems with the simulation? Taking too long? Try the desktop
+  version…". During a run, the same tip appears in the live panel after 4 minutes, or if the run fails or reaches
+  the server time limit.
+* "Run GLOMOS on your own computer" moved from Contact to the mini-course, Lesson 5 (GLOMOS step by step). Every
+  link to it (GLOMOS panel, live run, estimate, FAQ) opens the course there without marking skipped lessons as read.
+
 ## 2.4.16
 
 * SMILES file: the drop bar is the SMILES field (same width, height and look) and always one line; once a file is

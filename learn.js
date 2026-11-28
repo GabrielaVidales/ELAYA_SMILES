@@ -78,6 +78,7 @@
     };
     course.go = go;
     course.openAboutThen = openAboutThen;
+    window.ElayaCourse = course;      // ux_extras.js: "Run GLOMOS on your computer" links jump into Lesson 5
 
     links.forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); go(a.dataset.ch); }));
     // any other link to a lesson (hero buttons, contact page) opens About first

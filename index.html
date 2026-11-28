@@ -270,7 +270,7 @@
                     </select>
                     </div>
                 </div>
-                <a href="#run-local" class="rl-promo"><span class="rl-ic" aria-hidden="true">⚡</span><span><b>Bigger molecules or longer runs?</b> Run GLOMOS on your own computer: all your cores, no time limit.</span><span class="rl-go">How ↗</span></a>
+                <a href="#run-local" class="rl-promo"><span class="rl-ic" aria-hidden="true">⚡</span><span><b>Problems with the simulation? Taking too long?</b> Try the desktop version: it runs on your own computer, with no time limit.</span><span class="rl-go">See how ↗</span></a>
             </div>
 
             <div class="conversion-row">
@@ -723,6 +723,40 @@
                             <button type="button" id="st-next">Next →</button>
                         </div>
                     </div>
+                    <!-- "Run it locally": the open-source install, where GLOMOS is explained -->
+                    <section class="run-local" id="run-local" aria-labelledby="rl-title">
+                        <div class="rl-text">
+                            <span class="rl-tag">Open source · free</span>
+                            <h3 id="rl-title">Run GLOMOS on your own computer</h3>
+                            <p>Is the simulation taking too long, or is your molecule too big? The public server is shared and stops each job at 20 minutes. Installed on your machine (the desktop version), ELAYA is the same page and the same code, without those limits.</p>
+                            <ul class="rl-points">
+                                <li><b>All your CPU cores</b> instead of a shared slice</li>
+                                <li><b>No 20-min limit</b>: set your own</li>
+                                <li><b>Bigger molecules</b> than the 140-atom public limit</li>
+                                <li><b>Your structures stay on your computer</b></li>
+                            </ul>
+                        </div>
+                        <div class="rl-code">
+                            <div class="rl-tabs" role="tablist">
+                                <button type="button" role="tab" class="rl-tab active" data-rl="docker" aria-selected="true">Docker</button>
+                                <button type="button" role="tab" class="rl-tab" data-rl="python" aria-selected="false">Python</button>
+                            </div>
+                            <pre class="rl-pre" id="rl-docker">git clone https://github.com/GabrielaVidales/Elaya_SMILES.git
+cd Elaya_SMILES
+docker build -t elaya .
+docker run -p 5000:5000 -e ELAYA_MAX_MINUTES=240 -e ELAYA_GLOMOS_MAX_ATOMS=300 elaya</pre>
+                            <pre class="rl-pre" id="rl-python" hidden>git clone https://github.com/GabrielaVidales/Elaya_SMILES.git
+cd Elaya_SMILES
+pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+ELAYA_MAX_MINUTES=240 ELAYA_GLOMOS_MAX_ATOMS=300 python app.py</pre>
+                            <div class="rl-foot">
+                                <span>Then open <code>http://localhost:5000</code></span>
+                                <button type="button" class="rl-btn" id="rl-copy">Copy</button>
+                                <a class="rl-btn" href="https://github.com/GabrielaVidales/Elaya_SMILES#getting-started" target="_blank" rel="noopener">Guide ↗</a>
+                            </div>
+                        </div>
+                    </section>
                     <button type="button" class="lesson-next" data-next="c-results">Lesson 6 · Reading your results →</button>
                 </article>
 
@@ -877,40 +911,6 @@
             </div>
 
             <!-- Guided bug report -->
-            <!-- "Run it locally": a quiet ad for the open-source install -->
-            <section class="run-local" id="run-local" aria-labelledby="rl-title">
-                <div class="rl-text">
-                    <span class="rl-tag">Open source · free</span>
-                    <h3 id="rl-title">Run GLOMOS on your own computer</h3>
-                    <p>The public server is shared and stops each job at 20 minutes. Installed on your machine, ELAYA is the same page and the same code, without those limits.</p>
-                    <ul class="rl-points">
-                        <li><b>All your CPU cores</b> instead of a shared slice</li>
-                        <li><b>No 20-min limit</b>: set your own</li>
-                        <li><b>Bigger molecules</b> than the 140-atom public limit</li>
-                        <li><b>Your structures stay on your computer</b></li>
-                    </ul>
-                </div>
-                <div class="rl-code">
-                    <div class="rl-tabs" role="tablist">
-                        <button type="button" role="tab" class="rl-tab active" data-rl="docker" aria-selected="true">Docker</button>
-                        <button type="button" role="tab" class="rl-tab" data-rl="python" aria-selected="false">Python</button>
-                    </div>
-                    <pre class="rl-pre" id="rl-docker">git clone https://github.com/GabrielaVidales/Elaya_SMILES.git
-cd Elaya_SMILES
-docker build -t elaya .
-docker run -p 5000:5000 -e ELAYA_MAX_MINUTES=240 -e ELAYA_GLOMOS_MAX_ATOMS=300 elaya</pre>
-                    <pre class="rl-pre" id="rl-python" hidden>git clone https://github.com/GabrielaVidales/Elaya_SMILES.git
-cd Elaya_SMILES
-pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
-ELAYA_MAX_MINUTES=240 ELAYA_GLOMOS_MAX_ATOMS=300 python app.py</pre>
-                    <div class="rl-foot">
-                        <span>Then open <code>http://localhost:5000</code></span>
-                        <button type="button" class="rl-btn" id="rl-copy">Copy</button>
-                        <a class="rl-btn" href="https://github.com/GabrielaVidales/Elaya_SMILES#getting-started" target="_blank" rel="noopener">Guide ↗</a>
-                    </div>
-                </div>
-            </section>
 
             <div class="contact-panel" id="report-builder">
                 <div class="cp-head">
@@ -956,7 +956,7 @@ ELAYA_MAX_MINUTES=240 ELAYA_GLOMOS_MAX_ATOMS=300 python app.py</pre>
   title   = {{ELAYA SMILES}: SMILES to optimized 3D structures
              and ANI-based conformer search},
   year    = {2026},
-  version = {<span id="cite-version">2.4.16</span>},
+  version = {<span id="cite-version">2.4.17</span>},
   url     = {https://github.com/GabrielaVidales/Elaya_SMILES}
 }</pre>
                     <div class="rb-actions"><button type="button" class="contact-link-btn" id="cite-copy">Copy BibTeX</button><span class="rb-status" id="cite-status" role="status"></span></div>
@@ -984,7 +984,7 @@ ELAYA_MAX_MINUTES=240 ELAYA_GLOMOS_MAX_ATOMS=300 python app.py</pre>
                     <div class="cp-head"><h3>Frequently asked questions</h3></div>
                     <div class="faq">
                         <details><summary>Is ELAYA free?</summary><p>Yes. It is free to use and open source.</p></details>
-                        <details><summary>What happens to the molecules I submit?</summary><p>Conversions are computed and returned; they are not stored. GLOMOS jobs keep their files only while the job runs and for about two hours after it finishes, then they are deleted automatically. For confidential structures, run ELAYA on your own computer (see below).</p></details>
+                        <details><summary>What happens to the molecules I submit?</summary><p>Conversions are computed and returned; they are not stored. GLOMOS jobs keep their files only while the job runs and for about two hours after it finishes, then they are deleted automatically. For confidential structures, <a href="#run-local">run ELAYA on your own computer</a>.</p></details>
                         <details><summary>Which molecules can I use?</summary><p>Any valid SMILES (up to 120 heavy atoms) for 3D conversion. GLOMOS with ANI needs neutral, closed-shell molecules made of H, C, N, O (ANI-1x, ANI-1ccx), plus S, F and Cl with ANI-2x, and up to 140 atoms counting hydrogens (oxytocin, 135 atoms, is about the limit). The explorer warns you when a molecule is outside that domain.</p></details>
                         <details><summary>Can I run GLOMOS on my own computer?</summary><p>Yes: ELAYA is open source. With Docker or Python it runs the same page locally, using all your CPU cores, with your own time limit and molecule size. <a href="#run-local">See the two commands</a>.</p></details>
                     <details><summary>Why does GLOMOS take minutes?</summary><p>It relaxes dozens of candidate shapes with a neural network, and the public server shares a small CPU. Use the <em>Fast</em> preset and the one-network <em>Screening</em> for exploration. Molecules with 60 atoms or more switch automatically to a fast engine (MMFF94 pre-relaxation, one ANI network to screen, all eight to rank), which keeps a peptide like oxytocin at about 15 minutes.</p></details>

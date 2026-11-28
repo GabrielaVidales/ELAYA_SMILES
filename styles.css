@@ -5117,3 +5117,54 @@ body:not([data-page="explore"]) main > .conversion-section, body:not([data-page=
 .rl-promo:hover { background: linear-gradient(90deg, rgba(157,78,221,.24), rgba(60,180,154,.2)); }
 .rl-link { color: var(--mint, #8fe3cb); }
 @media (max-width: 860px) { .run-local { grid-template-columns: 1fr; } .rl-points { grid-template-columns: 1fr; } }
+
+/* ── v2.4.17 ─────────────────────────────────────────────────────────────── */
+/* step 2 hint names the button and stays until Convert is pressed (wording changes once options are set) */
+body.g-ready .settings-hint { opacity: 1; transform: none; }
+.settings-hint { font-size: .8rem !important; padding: .15rem .75rem !important; }
+.sh-arr { display: inline-block; color: var(--mint, #8fe3cb); font-weight: 800; animation: sh-nudge 1s ease-in-out infinite; }
+.sh-arr::after { content: '→'; }
+@keyframes sh-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+@media (max-width: 820px) {
+  body.g-ready .settings-hint { display: block; }
+  .sh-arr::after { content: '↓'; }
+  @keyframes sh-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+}
+
+/* results: "Want to know more about this molecule? Click here" glows until it has been opened once */
+.sp-more-btn { display: inline-flex; align-items: center; gap: .4rem; position: relative; overflow: hidden; padding: .28rem .8rem; font-size: .8rem;
+  border: 1px solid rgba(143,227,203,.35); }
+.sp-more-btn u { text-underline-offset: 2px; }
+.sp-more-btn { max-width: 100%; box-sizing: border-box; text-align: left; }
+.sp-more-btn .smb-text { min-width: 0; }
+.sp-more-btn .smb-ico { display: inline-grid; place-items: center; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--mint, #8fe3cb);
+  color: #0d1020; font-size: .68rem; font-weight: 800; font-style: italic; font-family: Georgia, serif; flex: none; }
+.smb-caret { display: inline-block; transition: transform .2s; }
+.sp-more-btn[aria-expanded="true"] span:not(.smb-caret) { transform: none; }
+.sp-more-btn[aria-expanded="true"] .smb-caret { transform: rotate(180deg); }
+.sp-more-btn.attn { animation: smb-pulse 2s ease-out infinite; border-color: rgba(143,227,203,.7); }
+.sp-more-btn.attn::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.28) 50%, transparent 70%);
+  transform: translateX(-120%); animation: smb-shine 2.6s ease-in-out infinite 0.6s; }
+.sp-more-btn.attn .smb-caret { animation: smb-bob 1s ease-in-out infinite; }
+@keyframes smb-pulse { 0% { box-shadow: 0 0 0 0 rgba(143,227,203,.55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(143,227,203,0); } }
+@keyframes smb-shine { 0% { transform: translateX(-120%); } 55%, 100% { transform: translateX(120%); } }
+@keyframes smb-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px); } }
+
+/* "Run GLOMOS on your own computer" now lives in Lesson 5 of the mini-course */
+.lesson .run-local { margin: 1.6rem 0 .4rem; }
+.lesson .run-local .rl-points { padding-left: 0; }
+.lesson .run-local .rl-points li { margin: 0; }
+@media (max-width: 1100px) { .lesson .run-local { grid-template-columns: 1fr; } }
+.run-local.rl-flash { animation: rl-flash 1.6s ease-out; }
+@keyframes rl-flash { 0% { box-shadow: 0 0 0 0 rgba(143,227,203,.7); } 100% { box-shadow: 0 0 0 18px rgba(143,227,203,0); } }
+
+/* live GLOMOS run: "Taking too long? Try the desktop version" */
+.glomos-notes.gl-desktop-tip { color: var(--on-md, #a9bcc6); background: linear-gradient(90deg, rgba(157,78,221,.16), rgba(60,180,154,.14));
+  padding: .5rem .75rem; border-radius: 10px; }
+.glomos-notes.gl-desktop-tip b { color: var(--on-hi, #e8eef2); }
+.glomos-notes.gl-desktop-tip a { color: var(--mint, #8fe3cb); font-weight: 700; text-decoration: none; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-arr, .sp-more-btn.attn, .sp-more-btn.attn::after, .sp-more-btn.attn .smb-caret, .run-local.rl-flash { animation: none !important; }
+}

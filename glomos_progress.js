@@ -227,7 +227,23 @@ function runGlomosWithStream(smiles, glomosParams, onDone, onError, onSelect) {
   let totalGen = glomosParams.generations ?? 3;
   let genTimes = [];
 
-  const clock = setInterval(() => { el.elapsed.textContent = _glFmtTime((Date.now() - t0) / 1000); }, 1000);
+  // "Taking too long?": after a few minutes, or when the run hits the limit or fails, point to the desktop version
+  let desktopTip = false;
+  const suggestDesktop = (why) => {
+    if (desktopTip || !el.notes) return;
+    desktopTip = true;
+    const div = document.createElement('div');
+    div.className = 'glomos-notes gl-desktop-tip';
+    div.innerHTML = `<b>${_glEsc(why)}</b> Try the desktop version of ELAYA: it runs on your own computer, ` +
+      `with all your cores and no time limit. <a href="#run-local" class="rl-link">See how ↗</a>`;
+    el.notes.appendChild(div);
+  };
+  const SLOW_AFTER_S = 240;
+  const clock = setInterval(() => {
+    const s = (Date.now() - t0) / 1000;
+    el.elapsed.textContent = _glFmtTime(s);
+    if (s > SLOW_AFTER_S) suggestDesktop('Taking too long?');
+  }, 1000);
   const setBadge = (cls, text) => { el.badge.className = 'glomos-badge ' + cls; el.badge.textContent = text; el.badge.style.display = ''; };
   const addLog = (line) => {
     const d = document.createElement('div');
@@ -267,6 +283,7 @@ function runGlomosWithStream(smiles, glomosParams, onDone, onError, onSelect) {
     setBadge('error', 'Error');
     el.eta.textContent = msg;
     addLog('ERROR: ' + msg);
+    suggestDesktop('Problems with the simulation?');
     if (onError) onError(msg);
   }
 
@@ -390,6 +407,7 @@ function runGlomosWithStream(smiles, glomosParams, onDone, onError, onSelect) {
     if (data.status === 'error') {
       setBadge('error', 'Error');
       el.eta.textContent = data.error || 'GLOMOS failed';
+      suggestDesktop('Problems with the simulation?');
       if (onError) onError(data.error || 'GLOMOS failed');
       return;
     }
@@ -400,6 +418,7 @@ function runGlomosWithStream(smiles, glomosParams, onDone, onError, onSelect) {
         el.bar.style.width = '100%';
         const partial = data.status !== 'done';
         setBadge(partial ? 'partial' : 'done', data.status === 'cancelled' ? 'Cancelled (partial)' : data.status === 'timeout' ? 'Time limit (partial)' : 'Done');
+        if (data.status === 'timeout') suggestDesktop('The run reached the server time limit.');
         const m = res.meta || {};
         el.eta.textContent = `Finished in ${_glFmtTime((Date.now() - t0) / 1000)}` +
           (m.stop_reason === 'stagnation' ? ' (converged: lowest structures stopped changing)' : '');

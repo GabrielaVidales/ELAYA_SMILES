@@ -198,8 +198,15 @@
     if (infoFor !== smiles) return;
     const rb = d.rotatable_bonds;
     const open = sessionStorage.getItem('elaya.moreInfo') === '1';
+    // until the visitor has opened it once (in this browser), the button glows so it is not missed
+    let seen = false;
+    try { seen = localStorage.getItem('elaya.moreInfo.seen') === '1'; } catch (e) { /* storage blocked */ }
+    const label = (show) => show
+      ? '<span class="smb-text">Hide molecule details</span> <span class="smb-caret" aria-hidden="true">▾</span>'
+      : '<span class="smb-ico" aria-hidden="true">i</span><span class="smb-text">Want to know more about this molecule? <u>Click here</u></span> <span class="smb-caret" aria-hidden="true">▾</span>';
     el.innerHTML = `<span class="sp-info-line">✓ ${esc(d.formula)} · ${Number(d.mol_weight).toFixed(2)} g/mol · ${d.atoms_with_h} atoms · ${rb} rotatable bond${rb === 1 ? '' : 's'}</span>
-      <button type="button" class="sp-more-btn" id="sp-more-btn" aria-expanded="${open}" aria-controls="sp-more">More information <span aria-hidden="true">▾</span></button>
+      <button type="button" class="sp-more-btn${seen ? '' : ' attn'}" id="sp-more-btn" aria-expanded="${open}" aria-controls="sp-more"
+        title="Known name (PubChem), functional groups, rings, stereocentres and properties">${label(open)}</button>
       <div class="sp-more" id="sp-more" ${open ? '' : 'hidden'}></div>`;
     el.hidden = false;
     $('sp-more-btn').addEventListener('click', () => {
@@ -207,7 +214,10 @@
       const show = box.hidden;
       box.hidden = !show;
       btn.setAttribute('aria-expanded', String(show));
+      btn.innerHTML = label(show);
+      btn.classList.remove('attn');
       sessionStorage.setItem('elaya.moreInfo', show ? '1' : '0');
+      try { localStorage.setItem('elaya.moreInfo.seen', '1'); } catch (e) { /* storage blocked */ }
       if (show) renderMore(d);
     });
     if (open) renderMore(d);

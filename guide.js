@@ -100,7 +100,10 @@
     // step 2 hint, pinned on the settings box
     const sHint = document.createElement('div');
     sHint.className = 'settings-hint';
-    sHint.innerHTML = '<span class="sb-arrow" aria-hidden="true">↓</span> Optional settings, then <b>Convert</b>';
+    // two wordings: before touching any option, and once the options are set; both name the button
+    const HINT_OPTIONAL = 'Settings are optional (the defaults work). Then press <b>Convert structure</b> <span class="sh-arr" aria-hidden="true"></span>';
+    const HINT_SET = '✓ All set. Now press <b>Convert structure</b> <span class="sh-arr" aria-hidden="true"></span>';
+    sHint.innerHTML = HINT_OPTIONAL;
     document.querySelector('.method-controls')?.prepend(sHint);
     let touched = false;
     document.querySelector('.method-controls')?.addEventListener('change', () => { touched = true; });
@@ -128,6 +131,8 @@
       document.body.classList.toggle('g-ready', s1 && !res && !busy);
       document.body.classList.toggle('g-results', res);
       document.body.classList.toggle('g-busy', busy);
+      const hint = cur === 3 ? HINT_SET : HINT_OPTIONAL;
+      if (sHint.dataset.v !== String(cur === 3)) { sHint.innerHTML = hint; sHint.dataset.v = String(cur === 3); }
       const empty = (($('smiles')?.value || '').trim() === '');
       bubble.classList.toggle('show', !s1 && !res && empty && !document.querySelector('input[name="input-method"][value="file"]')?.checked);
       if (info) { info.textContent = infoText; info.hidden = !infoText; }

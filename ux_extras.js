@@ -314,17 +314,26 @@
 
   // ---------------------------------------------------------------- "Run GLOMOS on your computer"
   function initRunLocal() {
-    // any link to #run-local (GLOMOS panel, estimate, FAQ) opens Contact and scrolls to the card
+    // any link to #run-local (GLOMOS panel, live run, estimate, FAQ) opens the mini-course (About)
+    // and scrolls to the card, which sits in Lesson 5 "GLOMOS step by step"
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a[href="#run-local"]');
       if (!a) return;
       e.preventDefault();
-      const onContact = document.body.dataset.page === 'contact';
-      if (!onContact) document.querySelector('a[href="#contact"]')?.click();
+      const t = $('run-local');
+      if (!t) return;
+      const flash = () => { t.classList.remove('rl-flash'); void t.offsetWidth; t.classList.add('rl-flash'); };
+      const C = window.ElayaCourse;
+      if (C) {      // the course's own jump: lessons flown over are not marked as read
+        C.openAboutThen(() => { C.go('c-glomos', t); flash(); });
+        return;
+      }
+      const onAbout = document.body.dataset.page === 'about';
+      if (!onAbout) document.querySelector('.navbar a[href="#about"]')?.click();
       setTimeout(() => {
-        const t = $('run-local');
-        if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
-      }, onContact ? 0 : 350);
+        window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 110, behavior: 'smooth' });
+        flash();
+      }, onAbout ? 0 : 450);
     });
     document.querySelectorAll('.rl-tab').forEach(tab => tab.addEventListener('click', () => {
       document.querySelectorAll('.rl-tab').forEach(t => { const on = t === tab; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); });
